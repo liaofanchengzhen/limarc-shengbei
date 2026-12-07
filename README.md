@@ -1,5 +1,7 @@
 # Limarc 圣杯签
 
+在线预览：<https://liaofanchengzhen.github.io/limarc-shengbei/>
+
 打开链接自动掷筊；第一杯必为圣杯，随后抽一支签。
 
 ## 玩法
