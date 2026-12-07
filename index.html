@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140f0b">
+<title>Limarc 圣杯签 · 掷筊问签</title>
+<meta name="description" content="打开即掷筊，圣杯允杯，抽一支属于你的签。Limarc 圣杯签。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23140f0b'/%3E%3Cpath d='M22 34 C22 72 38 90 50 90 C62 90 78 72 78 34 C68 52 59 58 50 58 C41 58 32 52 22 34 Z' fill='%23b23a2a' stroke='%23d9b36c' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #140f0b;
+    --bg-2: #1d1510;
+    --ink: #efe3cc;
+    --muted: #9a866d;
+    --gold: #d9b36c;
+    --gold-soft: rgba(217, 179, 108, .35);
+    --gold-faint: rgba(217, 179, 108, .12);
+    --red: #b23a2a;
+    --red-deep: #7d2118;
+    --paper: #f3ead8;
+    --serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'SimSun', 'Times New Roman', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(180, 120, 70, .13), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 20% 60%, rgba(140, 40, 30, .08), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 80% 70%, rgba(180, 140, 90, .07), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 14px;
+    border: 1px solid rgba(217, 179, 108, .10);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ---------- 烟雾 ---------- */
+
+  .smoke {
+    position: fixed;
+    left: 50%;
+    bottom: -40px;
+    width: 420px;
+    height: 72vh;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: .55;
+  }
+
+  .smoke i {
+    position: absolute;
+    bottom: 0;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(205, 175, 125, .13), transparent 68%);
+    filter: blur(18px);
+    animation: smoke-rise 10s ease-in-out infinite;
+  }
+
+  .smoke i:nth-child(1) { left: 8%; animation-delay: 0s; }
+  .smoke i:nth-child(2) { left: 44%; animation-delay: -3.4s; width: 150px; height: 150px; }
+  .smoke i:nth-child(3) { left: 74%; animation-delay: -6.2s; }
+
+  /* ---------- 金尘 ---------- */
+
+  .dust {
+    position: fixed;
+    bottom: -8px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(230, 200, 150, .85), transparent);
+    pointer-events: none;
+    z-index: 1;
+    animation: dust-up linear infinite;
+  }
+
+  /* ---------- 页面 ---------- */
+
+  .page {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 760px);
+    padding: clamp(30px, 6vh, 56px) 20px 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .header { text-align: center; }
+
+  .brand-line {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 10px;
+    letter-spacing: .46em;
+    text-indent: .46em;
+    color: var(--gold);
+    opacity: .72;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 14px 0 8px;
+  }
+
+  h1.title {
+    font-size: clamp(2.5rem, 8.4vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: .28em;
+    text-indent: .28em;
+    color: #f3e3c4;
+    text-shadow: 0 0 36px rgba(217, 179, 108, .20), 0 2px 0 rgba(0, 0, 0, .35);
+  }
+
+  .title-seal {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid rgba(178, 58, 42, .85);
+    border-radius: 4px;
+    color: rgba(210, 90, 70, .9);
+    font-size: 11px;
+    line-height: 1.05;
+    letter-spacing: .06em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    transform: rotate(-6deg);
+    flex: 0 0 auto;
+  }
+
+  .subtitle {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 9px;
+    letter-spacing: .34em;
+    text-indent: .34em;
+    color: var(--muted);
+    opacity: .8;
+  }
+
+  .instruction {
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 1.9;
+    letter-spacing: .16em;
+    color: #b9a58a;
+    text-align: center;
+  }
+
+  .instruction b {
+    color: var(--gold);
+    font-weight: 400;
+    margin: 0 5px;
+  }
+
+  /* ---------- 掷筊舞台 ---------- */
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(250px, 34vh, 310px);
+    margin-top: 2px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .halo {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: min(88vw, 430px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba(217, 179, 108, .09);
+    box-shadow: inset 0 0 90px rgba(217, 179, 108, .045);
+    pointer-events: none;
+  }
+
+  .halo::before,
+  .halo::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(217, 179, 108, .07);
+  }
+
+  .halo::before { inset: 34px; }
+  .halo::after { inset: 74px; border-style: dashed; opacity: .7; }
+
+  .altar-glow {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    width: min(92%, 440px);
+    height: 76px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(217, 179, 108, .18), transparent 68%);
+    filter: blur(3px);
+    pointer-events: none;
+  }
+
+  .cups {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(22px, 5vw, 38px);
+    padding-bottom: 46px;
+  }
+
+  .cup {
+    position: relative;
+    width: clamp(96px, 26vw, 122px);
+    height: clamp(96px, 26vw, 122px);
+    perspective: 800px;
+    will-change: transform;
+    transform: rotateZ(-10deg);
+  }
+
+  .cup:nth-child(2) { transform: rotateZ(11deg); }
+
+  .cup::after {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: -13px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .62), transparent 70%);
+    filter: blur(4px);
+    z-index: -1;
+  }
+
+  .cup-3d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .cup-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .42));
+  }
+
+  .cup-face svg { width: 100%; height: 100%; overflow: visible; }
+
+  .cup-flat { transform: rotateX(180deg); }
+
+  .cup-round .body {
+    fill: url(#roundGrad);
+    stroke: var(--gold);
+    stroke-width: 1.6;
+  }
+
+  .cup-round .gloss { fill: rgba(255, 224, 180, .20); }
+
+  .cup-flat .body {
+    fill: url(#flatGrad);
+    stroke: #c79a55;
+    stroke-width: 1.4;
+  }
+
+  .cup-flat .inner-line {
+    fill: none;
+    stroke: rgba(217, 179, 108, .55);
+    stroke-width: 1.1;
+  }
+
+  .cup-flat .mark { fill: rgba(217, 179, 108, .55); }
+
+  /* ---------- 结果印章 ---------- */
+
+  .stamp {
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    width: 88px;
+    height: 88px;
+    transform: translateX(-50%) scale(.55) rotate(-9deg);
+    border: 2.5px solid currentColor;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: .12em;
+    writing-mode: vertical-rl;
+    color: var(--red);
+    opacity: 0;
+    pointer-events: none;
+    text-shadow: 0 0 18px rgba(178, 58, 42, .35);
+    transition: opacity .3s ease, transform .45s cubic-bezier(.2, 1.6, .4, 1);
+  }
+
+  .stamp::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    opacity: .55;
+  }
+
+  .stamp.show { opacity: .95; transform: translateX(-50%) scale(1) rotate(-9deg); }
+
+  .stamp[data-result="xiao"] { color: var(--gold); text-shadow: 0 0 18px rgba(217, 179, 108, .3); }
+  .stamp[data-result="yin"] { color: #8f8f8f; text-shadow: none; }
+
+  .status {
+    min-height: 30px;
+    margin-top: 2px;
+    font-size: 13px;
+    letter-spacing: .15em;
+    color: var(--muted);
+    text-align: center;
+    transition: color .3s ease;
+  }
+
+  .status.strong { color: var(--gold); }
+
+  /* ---------- 签纸 ---------- */
+
+  .slip-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    padding: 6px 0 26px;
+  }
+
+  .slip {
+    position: relative;
+    width: min(100%, 480px);
+    padding: 34px 32px 30px;
+    color: #3b2c1f;
+    border-radius: 3px;
+    background:
+      radial-gradient(circle at 18% 10%, rgba(255, 255, 255, .65), transparent 42%),
+      repeating-linear-gradient(90deg, rgba(120, 90, 50, .028) 0 1px, transparent 1px 6px),
+      linear-gradient(160deg, #f8f1e2 0%, #eee1c8 62%, #e6d5b6 100%);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, .55),
+      0 2px 0 rgba(255, 255, 255, .35) inset,
+      0 0 0 1px rgba(120, 90, 50, .18);
+    transform: translateY(112%) rotate(-1.2deg);
+    opacity: 0;
+    transition:
+      transform 1s cubic-bezier(.16, .82, .24, 1),
+      opacity .45s ease;
+  }
+
+  .slip-wrap.show .slip {
+    transform: translateY(0) rotate(-.5deg);
+    opacity: 1;
+  }
+
+  .slip::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(120, 90, 50, .24);
+    pointer-events: none;
+  }
+
+  .slip::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 5px;
+    background: linear-gradient(90deg, transparent, rgba(178, 58, 42, .55), transparent);
+    opacity: .65;
+  }
+
+  .slip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: #8a6a45;
+  }
+
+  .level {
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-size: 10px;
+    letter-spacing: .14em;
+    line-height: 1.5;
+  }
+
+  .level[data-level="上上"] { color: #a3231a; }
+  .level[data-level="上吉"] { color: #9a6a1e; }
+  .level[data-level="中吉"] { color: #4d6b45; }
+  .level[data-level="中平"] { color: #5d6672; }
+  .level[data-level="下下"] { color: #7a2c24; }
+
+  .lot-title {
+    margin: 16px 0 14px;
+    font-size: clamp(1.6rem, 5vw, 2rem);
+    font-weight: 900;
+    line-height: 1.4;
+    letter-spacing: .28em;
+    text-indent: .28em;
+    text-align: center;
+    color: #332417;
+  }
+
+  .poem {
+    font-size: clamp(1rem, 3.5vw, 1.14rem);
+    line-height: 2.15;
+    letter-spacing: .12em;
+    text-align: center;
+    color: #3a2a1c;
+  }
+
+  .poem span { display: block; }
+
+  .divider {
+    margin: 18px 0 14px;
+    text-align: center;
+    color: rgba(160, 120, 70, .55);
+    font-size: 11px;
+    letter-spacing: .6em;
+    text-indent: .6em;
+  }
+
+  .reading {
+    font-size: .95rem;
+    line-height: 1.95;
+    text-align: justify;
+    color: #5a4634;
+    letter-spacing: .02em;
+  }
+
+  .advice {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(120, 90, 50, .3);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .advice > div { flex: 1; min-width: 0; }
+
+  .advice .label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: .22em;
+    margin-bottom: 3px;
+  }
+
+  .advice .yi .label { color: #3f6b4a; }
+  .advice .ji .label { color: #9a3b2a; }
+
+  .advice .val {
+    color: #4a3826;
+    letter-spacing: .05em;
+  }
+
+  .slip-seal {
+    position: absolute;
+    right: 20px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    border: 2px solid rgba(163, 35, 26, .78);
+    border-radius: 4px;
+    color: rgba(163, 35, 26, .85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    line-height: 1.15;
+    letter-spacing: .08em;
+    writing-mode: vertical-rl;
+    transform: rotate(-7deg);
+    opacity: .9;
+    pointer-events: none;
+  }
+
+  /* ---------- 按钮 ---------- */
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 2px;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .5s ease, transform .5s ease;
+  }
+
+  .actions.show { opacity: 1; transform: none; pointer-events: auto; }
+
+  .btn {
+    appearance: none;
+    padding: 11px 26px;
+    border: 1px solid rgba(217, 179, 108, .38);
+    border-radius: 3px;
+    background: rgba(20, 15, 11, .55);
+    color: #cbb693;
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: .18em;
+    text-indent: .18em;
+    cursor: pointer;
+    transition: background .25s ease, border-color .25s ease, color .25s ease, transform .15s ease;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .btn:hover {
+    background: rgba(217, 179, 108, .12);
+    border-color: rgba(217, 179, 108, .7);
+    color: #ecd9b6;
+  }
+
+  .btn:active { transform: scale(.97); }
+
+  .btn.primary {
+    background: rgba(178, 58, 42, .16);
+    border-color: rgba(210, 90, 70, .55);
+    color: #e6b7a8;
+  }
+
+  .btn.primary:hover {
+    background: rgba(178, 58, 42, .28);
+    border-color: rgba(230, 120, 95, .8);
+    color: #ffd9cc;
+  }
+
+  .btn[hidden] { display: none; }
+
+  /* ---------- 页脚 ---------- */
+
+  .footer {
+    margin-top: auto;
+    padding-top: 26px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: .18em;
+    color: rgba(154, 134, 109, .55);
+    line-height: 2;
+  }
+
+  .footer a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(217, 179, 108, .2);
+  }
+
+  .footer a:hover { color: rgba(217, 179, 108, .75); }
+
+  /* ---------- 提示 ---------- */
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 34px;
+    transform: translate(-50%, 14px);
+    padding: 10px 18px;
+    background: rgba(28, 20, 15, .94);
+    border: 1px solid rgba(217, 179, 108, .3);
+    border-radius: 4px;
+    color: #d9c3a0;
+    font-size: 12px;
+    letter-spacing: .1em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease;
+    z-index: 90;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 加载 ---------- */
+
+  .loading {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: var(--bg);
+    transition: opacity .9s ease;
+  }
+
+  .loading.hide { opacity: 0; pointer-events: none; }
+
+  .loading-title {
+    font-size: 20px;
+    letter-spacing: .5em;
+    text-indent: .5em;
+    color: var(--gold);
+    opacity: .85;
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+
+  .loading-sub {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 9px;
+    letter-spacing: .34em;
+    text-indent: .34em;
+    color: var(--muted);
+    opacity: .65;
+  }
+
+  /* ---------- 动画 ---------- */
+
+  @keyframes smoke-rise {
+    0% { transform: translate(0, 40px) scale(.8); opacity: 0; }
+    25% { opacity: .7; }
+    100% { transform: translate(24px, -46vh) scale(1.7); opacity: 0; }
+  }
+
+  @keyframes dust-up {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    12% { opacity: .8; }
+    100% { transform: translateY(-88vh) scale(.3); opacity: 0; }
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: .45; }
+    50% { opacity: .95; }
+  }
+
+  /* ---------- 响应式 ---------- */
+
+  @media (max-width: 560px) {
+    body::before { inset: 8px; }
+    .page { padding-left: 16px; padding-right: 16px; }
+    .stage-wrap { height: 240px; }
+    .slip { padding: 28px 22px 26px; }
+    .slip-seal { right: 14px; bottom: 12px; width: 44px; height: 44px; font-size: 10px; }
+    .advice { gap: 12px; }
+    .footer { font-size: 9px; }
+  }
+
+  @media (max-height: 700px) and (min-width: 560px) {
+    .page { padding-top: 24px; }
+    .stage-wrap { height: 230px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 加载层 -->
+<div class="loading" id="loading">
+  <div class="loading-title">净手 · 焚香</div>
+  <div class="loading-sub">LIMARC · THE HOLY CUP ORACLE</div>
+</div>
+
+<!-- 烟与尘 -->
+<div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="dust" aria-hidden="true"></div>
+
+<!-- 渐变定义 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="roundGrad" cx="38%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#c94532"/>
+      <stop offset="55%" stop-color="#a52f22"/>
+      <stop offset="100%" stop-color="#6d1a10"/>
+    </radialGradient>
+    <linearGradient id="flatGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#8a2418"/>
+      <stop offset="100%" stop-color="#5c150d"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<main class="page">
+
+  <header class="header">
+    <div class="brand-line">L I M A R C</div>
+    <div class="title-row">
+      <h1 class="title">圣杯签</h1>
+      <span class="title-seal">问签</span>
+    </div>
+    <div class="subtitle">THE HOLY CUP ORACLE</div>
+    <p class="instruction">心有所问<b>·</b>默念三遍<b>·</b>掷筊取签</p>
+  </header>
+
+  <section class="stage-wrap" aria-label="掷筊">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="altar-glow" aria-hidden="true"></div>
+
+    <div class="stamp" id="stamp" aria-hidden="true"></div>
+
+    <div class="cups">
+      <div class="cup" id="cup1">
+        <div class="cup-3d">
+          <div class="cup-face cup-round">
+            <svg viewBox="0 0 120 120">
+              <path class="body" d="M20 30 C20 76 38 102 60 102 C82 102 100 76 100 30 C86 56 72 66 60 66 C48 66 34 56 20 30 Z"/>
+              <ellipse class="gloss" cx="45" cy="78" rx="17" ry="8" transform="rotate(-22 45 78)"/>
+            </svg>
+          </div>
+          <div class="cup-face cup-flat">
+            <svg viewBox="0 0 120 120">
+              <path class="body" d="M20 30 C20 76 38 102 60 102 C82 102 100 76 100 30 C86 56 72 66 60 66 C48 66 34 56 20 30 Z"/>
+              <path class="inner-line" d="M24 37 C39 59 49 65 60 65 C71 65 81 59 96 37"/>
+              <circle class="mark" cx="60" cy="82" r="3.6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="cup" id="cup2">
+        <div class="cup-3d">
+          <div class="cup-face cup-round">
+            <svg viewBox="0 0 120 120">
+              <path class="body" d="M20 30 C20 76 38 102 60 102 C82 102 100 76 100 30 C86 56 72 66 60 66 C48 66 34 56 20 30 Z"/>
+              <ellipse class="gloss" cx="45" cy="78" rx="17" ry="8" transform="rotate(-22 45 78)"/>
+            </svg>
+          </div>
+          <div class="cup-face cup-flat">
+            <svg viewBox="0 0 120 120">
+              <path class="body" d="M20 30 C20 76 38 102 60 102 C82 102 100 76 100 30 C86 56 72 66 60 66 C48 66 34 56 20 30 Z"/>
+              <path class="inner-line" d="M24 37 C39 59 49 65 60 65 C71 65 81 59 96 37"/>
+              <circle class="mark" cx="60" cy="82" r="3.6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="status" id="status" role="status" aria-live="polite">掷筊问签</p>
+
+  <section class="slip-wrap" id="slipWrap" aria-live="polite">
+    <article class="slip" id="slip">
+      <div class="slip-head">
+        <span id="lotNo">第一签</span>
+        <span class="level" id="level" data-level="上上">上上</span>
+      </div>
+      <h2 class="lot-title" id="lotTitle">云开见月</h2>
+      <div class="poem" id="poem"></div>
+      <div class="divider">✦</div>
+      <p class="reading" id="reading"></p>
+      <div class="advice">
+        <div class="yi"><span class="label">宜</span><span class="val" id="good"></span></div>
+        <div class="ji"><span class="label">忌</span><span class="val" id="bad"></span></div>
+      </div>
+      <div class="slip-seal">圣杯签</div>
+    </article>
+  </section>
+
+  <div class="actions" id="actions">
+    <button class="btn primary" id="againBtn" type="button">再求一签</button>
+    <button class="btn" id="backBtn" type="button" hidden>返回上一签</button>
+    <button class="btn" id="shareBtn" type="button">分享此签</button>
+  </div>
+
+  <footer class="footer">
+    心诚则灵 · 杯象为引 · 签文自在人心<br>
+    <a href="https://liaofanchengzhen.github.io/limarc-site/" target="_blank" rel="noopener">LIMARC</a> · 圣杯签
+  </footer>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ============================================================
+// 签库：36 支
+// ============================================================
+const LOTS = [
+  { no: 1, level: "上上", title: "云开见月",
+    poem: ["云散长空月正明", "山河万里一时清", "从前疑虑皆消散", "且向花前听好声"],
+    read: "云雾散尽，明月当空。此签主阻滞将解，久等之事终有回音。宜主动向前，不必再回头张望。",
+    good: "出行 · 谈判 · 表白", bad: "犹豫 · 翻旧账" },
+
+  { no: 2, level: "上吉", title: "春水行舟",
+    poem: ["春水初生好放舟", "一帆风顺过前洲", "莫愁两岸花开晚", "自有东风送到头"],
+    read: "顺势而为，事半功倍。眼下正是借风使船的时候，别急着逆流硬撑，风会把你送到该去的地方。",
+    good: "启动 · 合作", bad: "逆势硬撑" },
+
+  { no: 3, level: "中吉", title: "石上磨针",
+    poem: ["石上磨针非一日", "井中汲水要耐心", "莫嫌今日功夫慢", "铁杵成时自有神"],
+    read: "慢就是快。此签劝你守住节奏，不必和别人比进度。功夫下够了，结果自然会来。",
+    good: "学习 · 积累", bad: "三天打鱼" },
+
+  { no: 4, level: "上上", title: "花开并蒂",
+    poem: ["并蒂花开照眼明", "良缘天定不须争", "若问心中人远近", "抬头已在月边行"],
+    read: "感情与合作皆有双向奔赴之象。不必反复试探，坦诚一点，对方也在等你开口。",
+    good: "表白 · 见家长", bad: "试探 · 冷战" },
+
+  { no: 5, level: "中平", title: "雾里看花",
+    poem: ["雾里看花隔一层", "水中捞月总成空", "不如退步睁眼看", "云开自有路相通"],
+    read: "信息不全，别急着下结论。先看清人、看清条件，再决定要不要动。退一步不是输，是看清。",
+    good: "观察 · 求证", bad: "冲动 · 轻信" },
+
+  { no: 6, level: "上吉", title: "柳暗花明",
+    poem: ["山重水复疑无路", "柳暗花明又一村", "莫道前头春色尽", "转身另有好乾坤"],
+    read: "转机在“换个方向”。此路不通，不代表事情不成，换条路走，风景可能更好。",
+    good: "转向 · 旅行", bad: "死磕 · 钻牛角尖" },
+
+  { no: 7, level: "中吉", title: "顺水推舟",
+    poem: ["顺水推舟不费力", "好风凭借上青天", "但须把稳手中舵", "莫任浮萍逐浪颠"],
+    read: "有外力可借，但方向要自己掌。别把决定权全交出去，顺势不等于随波逐流。",
+    good: "借力 · 合作", bad: "完全躺平" },
+
+  { no: 8, level: "中平", title: "守株待兔",
+    poem: ["守株待兔非长策", "刻舟求剑误时机", "旧法难解新问题", "换副心肠再布局"],
+    read: "经验有时会骗人。此签提醒你更新方法，别拿去年的答案解今年的题。",
+    good: "复盘 · 创新", bad: "照搬 · 侥幸" },
+
+  { no: 9, level: "上吉", title: "拨云见日",
+    poem: ["拨开云雾见青天", "一轮红日正当先", "从前委屈无须说", "自有公道在人间"],
+    read: "是非会明朗，沉冤得雪。保持耐心，把该留的证据留好，时间会替你说话。",
+    good: "申诉 · 公开", bad: "私斗 · 情绪化" },
+
+  { no: 10, level: "中吉", title: "静水流深",
+    poem: ["静水流深不见波", "大鱼潜底蓄江河", "莫因一时无声响", "便道春风不属我"],
+    read: "表面平静，底下在积蓄。别被“没动静”骗了，真正的东西往往长得慢。",
+    good: "深耕 · 蓄力", bad: "急躁 · 频繁换道" },
+
+  { no: 11, level: "上上", title: "金榜题名",
+    poem: ["十年灯火对寒窗", "今日挥毫意气长", "金榜题名非偶然", "功夫深处自生光"],
+    read: "考试、评审、答辩皆有利。靠的是积累，不是运气。把会做的稳稳写完，就是最好的发挥。",
+    good: "应试 · 提交", bad: "临时抱佛脚" },
+
+  { no: 12, level: "中平", title: "逆水行舟",
+    poem: ["逆水行舟用力撑", "一篙松劲退千寻", "若问何时能靠岸", "咬牙再进两三程"],
+    read: "正在爬坡，别松劲。再坚持一段就能靠岸，但也记得减掉不必要的负重。",
+    good: "坚持 · 减负", bad: "放弃 · 内耗" },
+
+  { no: 13, level: "上吉", title: "喜鹊登枝",
+    poem: ["喜鹊登枝报好音", "门前流水带黄金", "心中所盼将来到", "先备清茶待客临"],
+    read: "好消息在路上。把该准备的准备好，别等机会到了才发现自己没开门。",
+    good: "准备 · 迎客", bad: "空等 · 失礼" },
+
+  { no: 14, level: "中吉", title: "借风使舵",
+    poem: ["借得东风好使船", "何愁前路有波澜", "但存一念真诚在", "四海相逢皆是缘"],
+    read: "人脉是你的风。此签主贵人之助，但真诚比技巧管用，别把关系当工具。",
+    good: "社交 · 求助", bad: "孤军 · 逞强" },
+
+  { no: 15, level: "下下", title: "飞蛾扑火",
+    poem: ["飞蛾扑火只因痴", "到得身焦悔已迟", "若肯回头寻别路", "春风还有再来时"],
+    read: "此路有险，及时止损。回头不是输，是把命留住。别在情绪最高的时候做最大的决定。",
+    good: "止损 · 抽身", bad: "上头 · 加注" },
+
+  { no: 16, level: "中平", title: "塞翁失马",
+    poem: ["塞翁失马焉知福", "得失从来难预卜", "今日关门明日开", "且将心事放平陆"],
+    read: "眼前的失去，可能是在腾位置。别急着给这件事定性，过一阵再看，未必是坏事。",
+    good: "接受 · 等待", bad: "抱怨 · 追悔" },
+
+  { no: 17, level: "上吉", title: "月照归途",
+    poem: ["月照归途路不迷", "远行千里有灯提", "家中灯火依然在", "只待推门唤一声"],
+    read: "出行、回家皆吉。想联系的人，去联系；想回的地方，早点回。别让“以后”拖成遗憾。",
+    good: "回家 · 远行", bad: "拖延 · 失联" },
+
+  { no: 18, level: "中吉", title: "竹节向上",
+    poem: ["一节复高一节高", "虚心直上入云霄", "莫嫌起步根基小", "自有清风来相邀"],
+    read: "稳步上升之象。别嫌起点低，节节高靠的是一节一节长，不是一夜拔高。",
+    good: "晋升 · 进阶", bad: "攀比 · 浮躁" },
+
+  { no: 19, level: "上上", title: "双喜临门",
+    poem: ["双喜临门福气多", "红灯高挂照山河", "一桩未了一桩至", "好事成双不用催"],
+    read: "喜事有叠加之象。接住，别怀疑自己不配。该庆祝就庆祝，该签约就签约。",
+    good: "庆祝 · 签约", bad: "谦虚过头 · 拖延" },
+
+  { no: 20, level: "中平", title: "临渊羡鱼",
+    poem: ["临渊羡鱼难饱腹", "空想千遍不如行", "莫把光阴付长叹", "动手之时运自生"],
+    read: "别只看别人。今天做一件小的、具体的、能完成的事，运气是在动手里长出来的。",
+    good: "动手 · 开始", bad: "空想 · 比较" },
+
+  { no: 21, level: "中吉", title: "松间明月",
+    poem: ["松间明月照清泉", "心静自然凉意添", "世事纷纭皆过客", "何须件件放心间"],
+    read: "心乱则事乱。先把自己安顿好，睡一觉、走一走，再回来看这件事，答案会清楚很多。",
+    good: "静心 · 断舍离", bad: "多线 · 熬夜" },
+
+  { no: 22, level: "上吉", title: "破茧成蝶",
+    poem: ["破茧成蝶痛一场", "换来双翅向阳光", "旧壳虽好终须舍", "新天新地任飞翔"],
+    read: "蜕变期会不舒服，但值得。别因为怕痛就退回旧壳，你已经长出翅膀了。",
+    good: "转型 · 离职", bad: "回头 · 将就" },
+
+  { no: 23, level: "中平", title: "灯下黑",
+    poem: ["灯下看花看不清", "近处风景最易轻", "退开三步重新看", "原来答案在身旁"],
+    read: "答案可能就在身边。换个距离、换个角度，或者问问局外人，别舍近求远。",
+    good: "请教 · 复盘", bad: "舍近求远" },
+
+  { no: 24, level: "上吉", title: "顺藤摸瓜",
+    poem: ["顺藤摸瓜有迹寻", "抽丝剥茧见真心", "莫被表面遮望眼", "一步步来自然明"],
+    read: "线索已经出现，顺着查下去。别跳步，也别急着下结论，真相是一层层剥出来的。",
+    good: "调查 · 追踪", bad: "臆断 · 急躁" },
+
+  { no: 25, level: "下下", title: "强弩之末",
+    poem: ["强弩之末势难穿", "强撑门面更添烦", "不如收兵养元气", "来日方长再翻山"],
+    read: "力量见底，硬撑只会更糟。体面地停，比狼狈地撑到最后更有尊严。留得青山在。",
+    good: "休息 · 收尾", bad: "硬撑 · 借贷" },
+
+  { no: 26, level: "中吉", title: "青梅煮酒",
+    poem: ["青梅煮酒论英雄", "慢火细熬味更浓", "莫嫌今日无人识", "时候一到满座风"],
+    read: "好东西需要时间。别急着证明自己，把作品熬厚，识货的人会来。",
+    good: "打磨 · 沉淀", bad: "急于曝光" },
+
+  { no: 27, level: "上吉", title: "云梯可上",
+    poem: ["云梯百丈自地起", "一步一阶莫问天", "只要脚下不踏空", "高处自有好风景"],
+    read: "目标可及，但要走稳。别想着跳级，把每一阶踩实，高处自然有你的位置。",
+    good: "计划 · 执行", bad: "投机 · 走捷径" },
+
+  { no: 28, level: "中平", title: "风过竹林",
+    poem: ["风过竹林叶自响", "风停竹静不留痕", "人言如风耳边过", "心中无事一身轻"],
+    read: "外界评价会过去。别把闲话当真，也别急着自证。风停了，竹子还是竹子。",
+    good: "屏蔽 · 专注", bad: "对线 · 自证" },
+
+  { no: 29, level: "上吉", title: "久旱逢雨",
+    poem: ["久旱逢雨万物苏", "枯木逢春又发株", "等得云开见月处", "方知等待不辜负"],
+    read: "熬过干旱，雨要来了。再等一小段，别在黎明前把种子刨出来看。",
+    good: "坚持 · 感恩", bad: "放弃 · 怨天" },
+
+  { no: 30, level: "中吉", title: "棋逢对手",
+    poem: ["棋逢对手将遇才", "一来一往见真章", "莫怕强手压头顶", "硬仗之后涨棋力"],
+    read: "遇到强对手是好事。别逃，认真打一场。输了涨棋力，赢了涨信心，都不亏。",
+    good: "竞争 · 学习", bad: "畏惧 · 嫉妒" },
+
+  { no: 31, level: "上上", title: "满船星辉",
+    poem: ["满船星辉载月归", "一路清风送客衣", "所求之事皆有应", "只须伸手接福气"],
+    read: "收获期。该拿的拿，该谢的谢。别因为习惯了辛苦，就不敢相信自己值得好运。",
+    good: "收成 · 答谢", bad: "贪多 · 独吞" },
+
+  { no: 32, level: "中平", title: "半途听雨",
+    poem: ["半途听雨且停舟", "不是退缩是检修", "补好船板再出发", "前头还有好江秋"],
+    read: "暂停不是失败，是检修。允许自己停一下，把漏洞补好，再出发会快很多。",
+    good: "暂停 · 体检", bad: "硬扛 · 自责" },
+
+  { no: 33, level: "中吉", title: "投石问路",
+    poem: ["投石问路听回声", "小步试错大步行", "莫把全副身家押", "留有余地好转身"],
+    read: "先小规模试。别一次性梭哈，留一点余地，试出回声再加码。",
+    good: "试点 · 验证", bad: "梭哈 · 赌徒心态" },
+
+  { no: 34, level: "上吉", title: "灯传万家",
+    poem: ["一灯传得万家明", "授人以渔胜赠金", "你所会的皆有用", "分享之时福自临"],
+    read: "分享、教学、带人皆有利。越给越有，别怕教会徒弟饿死师傅，你的价值会跟着涨。",
+    good: "分享 · 带人", bad: "藏私 · 独行" },
+
+  { no: 35, level: "中平", title: "镜中观花",
+    poem: ["镜中观花空好看", "画饼充饥难解馋", "若问此事能不能", "先看脚下再看天"],
+    read: "别被愿景晃花眼。回到现实条件：钱够不够、时间够不够、人靠不靠得住。",
+    good: "务实 · 预算", bad: "画饼 · 超前消费" },
+
+  { no: 36, level: "上上", title: "东风第一枝",
+    poem: ["东风先到第一枝", "春信从来最早知", "你若先行半步路", "满园花开皆有时"],
+    read: "先机在你。早半步动手，后面的人自然会跟上。别等所有人都说好了才出发。",
+    good: "抢先 · 发布", bad: "观望 · 跟风" }
+];
+
+// ============================================================
+// 状态与工具
+// ============================================================
+const $ = (id) => document.getElementById(id);
+const cup1 = $('cup1');
+const cup2 = $('cup2');
+const cups = [cup1, cup2];
+const stamp = $('stamp');
+const statusEl = $('status');
+const slipWrap = $('slipWrap');
+const actions = $('actions');
+const againBtn = $('againBtn');
+const backBtn = $('backBtn');
+const shareBtn = $('shareBtn');
+const toastEl = $('toast');
+
+let busy = false;
+let currentLot = null;
+let lastLot = null;
+let deck = [];
+let lastResult = null;
+
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function drawLot() {
+  if (!deck.length) deck = shuffle(LOTS.map((_, i) => i));
+  return LOTS[deck.pop()];
+}
+
+const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+function cnNum(n) {
+  if (n <= 10) return CN[n];
+  if (n < 20) return '十' + CN[n - 10];
+  const tens = Math.floor(n / 10);
+  const ones = n % 10;
+  return CN[tens] + '十' + (ones ? CN[ones] : '');
+}
+
+function pickResult() {
+  const r = Math.random();
+  if (r < 0.60) return 'sheng';
+  if (r < 0.82) return 'xiao';
+  return 'yin';
+}
+
+const RESULT_META = {
+  sheng: { label: '圣杯', status: '圣杯 · 神明允杯', strong: true },
+  xiao: { label: '笑杯', status: '笑杯 · 神明笑而不语，请再掷', strong: false },
+  yin: { label: '阴杯', status: '阴杯 · 神明未允，请再掷', strong: false }
+};
+
+// ============================================================
+// 渲染签文
+// ============================================================
+function renderLot(lot) {
+  currentLot = lot;
+  $('lotNo').textContent = '第' + cnNum(lot.no) + '签';
+  const level = $('level');
+  level.textContent = lot.level;
+  level.dataset.level = lot.level;
+  $('lotTitle').textContent = lot.title;
+
+  const poem = $('poem');
+  poem.innerHTML = '';
+  lot.poem.forEach((line) => {
+    const span = document.createElement('span');
+    span.textContent = line;
+    poem.appendChild(span);
+  });
+
+  $('reading').textContent = lot.read;
+  $('good').textContent = lot.good;
+  $('bad').textContent = lot.bad;
+}
+
+// ============================================================
+// 掷筊动画
+// ============================================================
+function animateCup(cup, index, targetFlip) {
+  const baseTilt = index === 0 ? -10 : 11;
+  const dx = (index === 0 ? -1 : 1) * (18 + Math.random() * 26);
+  const spin = (index === 0 ? -1 : 1) * (420 + Math.random() * 260);
+  const finalTilt = baseTilt + (Math.random() * 7 - 3.5);
+  const duration = 1500 + index * 90;
+  const cup3d = cup.querySelector('.cup-3d');
+
+  if (prefersReduced || !cup.animate) {
+    cup.style.transform = 'rotateZ(' + finalTilt + 'deg)';
+    cup3d.style.transform = 'rotateX(' + targetFlip + 'deg)';
+    return wait(250);
+  }
+
+  // 先把上一次的最终状态归零，避免翻转跳帧
+  cup3d.style.transform = 'rotateX(0deg)';
+
+  const toss = cup.animate([
+    { transform: 'translate(0, 0) rotateZ(' + baseTilt + 'deg) scale(1)', offset: 0 },
+    { transform: 'translate(' + dx + 'px, -238px) rotateZ(' + spin + 'deg) scale(.9)', offset: .42 },
+    { transform: 'translate(' + (dx * .28) + 'px, 8px) rotateZ(' + (spin * .18) + 'deg) scale(1.05)', offset: .74 },
+    { transform: 'translate(' + (dx * .08) + 'px, -24px) rotateZ(' + (finalTilt * .4) + 'deg) scale(1)', offset: .87 },
+    { transform: 'translate(0, 0) rotateZ(' + finalTilt + 'deg) scale(1)', offset: 1 }
+  ], {
+    duration: duration,
+    easing: 'cubic-bezier(.22, .8, .3, 1)',
+    fill: 'forwards'
+  });
+
+  const flip = cup3d.animate([
+    { transform: 'rotateX(0deg)' },
+    { transform: 'rotateX(' + (720 + targetFlip) + 'deg)' }
+  ], {
+    duration: duration,
+    easing: 'cubic-bezier(.2, .7, .3, 1)',
+    fill: 'forwards'
+  });
+
+  return Promise.all([toss.finished, flip.finished]).then(() => {
+    toss.cancel();
+    flip.cancel();
+    cup.style.transform = 'translate(0, 0) rotateZ(' + finalTilt + 'deg)';
+    cup3d.style.transform = 'rotateX(' + targetFlip + 'deg)';
+  }).catch(() => {});
+}
+
+async function toss(forceSheng) {
+  if (busy) return;
+  busy = true;
+
+  if (currentLot) lastLot = currentLot;
+
+  slipWrap.classList.remove('show');
+  actions.classList.remove('show');
+  stamp.classList.remove('show');
+  statusEl.classList.remove('strong');
+  statusEl.textContent = '掷筊问签…';
+  againBtn.disabled = true;
+  backBtn.disabled = true;
+  shareBtn.disabled = true;
+
+  const result = forceSheng ? 'sheng' : pickResult();
+  lastResult = result;
+
+  let targets;
+  if (result === 'sheng') targets = [180, 0];
+  else if (result === 'xiao') targets = [180, 180];
+  else targets = [0, 0];
+
+  await wait(120);
+  await Promise.all([
+    animateCup(cup1, 0, targets[0]),
+    animateCup(cup2, 1, targets[1])
+  ]);
+
+  // 落杯
+  stamp.textContent = RESULT_META[result].label;
+  stamp.dataset.result = result;
+  stamp.classList.add('show');
+  statusEl.textContent = RESULT_META[result].status;
+  if (RESULT_META[result].strong) statusEl.classList.add('strong');
+
+  await wait(result === 'sheng' ? 520 : 650);
+
+  if (result === 'sheng') {
+    const lot = drawLot();
+    renderLot(lot);
+    slipWrap.classList.add('show');
+    actions.classList.add('show');
+    againBtn.textContent = '再求一签';
+    againBtn.hidden = false;
+    backBtn.hidden = true;
+    shareBtn.hidden = false;
+
+    setTimeout(() => {
+      const rect = slipWrap.getBoundingClientRect();
+      if (rect.bottom > window.innerHeight - 24 || rect.top < 70) {
+        slipWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 380);
+  } else {
+    // 未得圣杯：不取签，请再掷
+    actions.classList.add('show');
+    againBtn.textContent = '再掷一次';
+    againBtn.hidden = false;
+    backBtn.hidden = !lastLot;
+    shareBtn.hidden = true;
+  }
+
+  againBtn.disabled = false;
+  backBtn.disabled = false;
+  shareBtn.disabled = false;
+  busy = false;
+}
+
+// ============================================================
+// 按钮
+// ============================================================
+againBtn.addEventListener('click', () => {
+  toss(false);
+});
+
+backBtn.addEventListener('click', () => {
+  if (!lastLot) return;
+  currentLot = lastLot;
+  renderLot(lastLot);
+  slipWrap.classList.add('show');
+  actions.classList.add('show');
+  againBtn.textContent = '再求一签';
+  backBtn.hidden = true;
+  shareBtn.hidden = false;
+  statusEl.textContent = '上一签 · 已请回';
+  statusEl.classList.add('strong');
+});
+
+shareBtn.addEventListener('click', async () => {
+  if (!currentLot) return;
+  const lot = currentLot;
+  const text =
+    '【Limarc 圣杯签】第' + cnNum(lot.no) + '签 · ' + lot.title + '\n' +
+    lot.poem.join('\n') + '\n' +
+    lot.read + '\n' +
+    '宜：' + lot.good + '　忌：' + lot.bad + '\n' +
+    '—— ' + location.href;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Limarc 圣杯签', text: text, url: location.href });
+      return;
+    } catch (e) { /* 用户取消，继续走复制 */ }
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('签文已复制');
+  } catch (e) {
+    toast('长按页面可手动复制');
+  }
+});
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+}
+
+// 键盘：空格 / 回车 = 再求一签
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'BUTTON') return;
+    e.preventDefault();
+    if (!busy) toss(false);
+  }
+});
+
+// ============================================================
+// 金尘
+// ============================================================
+function createDust() {
+  const box = $('dust');
+  for (let i = 0; i < 18; i++) {
+    const d = document.createElement('span');
+    d.className = 'dust';
+    d.style.left = Math.random() * 100 + '%';
+    d.style.animationDuration = (9 + Math.random() * 9) + 's';
+    d.style.animationDelay = (-Math.random() * 14) + 's';
+    d.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+    d.style.transform = 'scale(' + (0.6 + Math.random() * 0.9) + ')';
+    box.appendChild(d);
+  }
+}
+
+// ============================================================
+// 启动：打开链接直接掷圣杯
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  createDust();
+
+  setTimeout(() => {
+    $('loading').classList.add('hide');
+  }, 750);
+
+  setTimeout(() => {
+    toss(true); // 第一杯必为圣杯
+  }, 1350);
+});
+</script>
+
+</body>
+</html>
