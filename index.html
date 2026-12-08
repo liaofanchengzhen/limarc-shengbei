@@ -909,6 +909,113 @@
 
   .footer a:hover { color: rgba(255, 226, 168, .85); }
 
+  /* ---------- 背景音乐 ---------- */
+
+  .bgm {
+    position: fixed;
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 95;
+  }
+
+  .bgm-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 7px 16px 7px 8px;
+    border: 1px solid rgba(255, 219, 158, .62);
+    border-radius: 999px;
+    background: linear-gradient(160deg, rgba(120, 16, 10, .94), rgba(58, 5, 3, .94));
+    color: #ffe3ad;
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: .14em;
+    cursor: pointer;
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, .45),
+      inset 0 1px 0 rgba(255, 226, 180, .22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: border-color .25s ease, box-shadow .25s ease, transform .15s ease;
+  }
+
+  .bgm-btn:hover {
+    border-color: #ffe3ad;
+    box-shadow:
+      0 8px 26px rgba(0, 0, 0, .5),
+      0 0 22px rgba(255, 170, 90, .22),
+      inset 0 1px 0 rgba(255, 226, 180, .3);
+  }
+
+  .bgm-btn:active { transform: scale(.96); }
+
+  .bgm-disc {
+    position: relative;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #fff2c9, #e8b96d 44%, #a56a25 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 244, 210, .65),
+      0 0 14px rgba(255, 196, 110, .32);
+    display: grid;
+    place-items: center;
+  }
+
+  .bgm-disc::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px dashed rgba(90, 48, 8, .5);
+  }
+
+  .bgm-note {
+    position: relative;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    color: #6b3706;
+    transform: translateY(-1px);
+  }
+
+  .bgm-label { white-space: nowrap; min-width: 92px; text-align: left; }
+
+  .bgm-dot {
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 220, 160, .28);
+  }
+
+  .bgm.playing .bgm-disc { animation: disc-spin 5s linear infinite; }
+
+  .bgm.playing .bgm-dot {
+    background: #ffd37a;
+    box-shadow: 0 0 9px #ffb347;
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+
+  .bgm.playing .bgm-btn {
+    border-color: rgba(255, 226, 168, .9);
+    box-shadow:
+      0 8px 26px rgba(0, 0, 0, .5),
+      0 0 26px rgba(255, 160, 80, .25),
+      inset 0 1px 0 rgba(255, 226, 180, .35);
+  }
+
+  .bgm.hint .bgm-btn { animation: bgm-pulse 2.6s ease-in-out infinite; }
+
+  @keyframes disc-spin { to { transform: rotate(360deg); } }
+
+  @keyframes bgm-pulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 0 rgba(255, 190, 110, .38); }
+    55% { box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 10px rgba(255, 190, 110, 0); }
+  }
+
   /* ---------- 提示 ---------- */
 
   .toast {
@@ -1019,6 +1126,9 @@
 
   @media (max-width: 640px) {
     body::before { inset: 8px; }
+    .bgm { right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+    .bgm-btn { gap: 0; padding: 7px; border-radius: 50%; }
+    .bgm-label, .bgm-dot { display: none; }
     .lantern { width: 54px; opacity: .9; }
     .lantern .cord { height: 22px; }
     .lantern .body { width: 54px; height: 46px; }
@@ -1205,10 +1315,20 @@
   <footer class="footer">
     <p class="footer-warn">娱乐测算，请勿当真</p>
     心诚则灵 · 杯象为引 · 签文自在人心<br>
-    <a href="https://liaofanchengzhen.github.io/limarc-site/" target="_blank" rel="noopener">LIMARC</a> · 新春祈福 · 圣杯签
+    <a href="https://liaofanchengzhen.github.io/limarc-site/" target="_blank" rel="noopener">LIMARC</a> · 新春祈福 · 圣杯签<br>
+    BGM · 原创合成
   </footer>
 
 </main>
+
+<div class="bgm" id="bgm">
+  <button class="bgm-btn" id="bgmBtn" type="button" aria-label="播放新春背景音乐" aria-pressed="false" title="新春背景音乐">
+    <span class="bgm-disc"><span class="bgm-note">♪</span></span>
+    <span class="bgm-label" id="bgmLabel">开启新春 BGM</span>
+    <span class="bgm-dot" aria-hidden="true"></span>
+  </button>
+</div>
+<audio id="bgmAudio" src="assets/limarc-cny-bgm.mp3" loop preload="metadata"></audio>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1783,6 +1903,119 @@ function createDust() {
 }
 
 // ============================================================
+// 背景音乐
+// ============================================================
+const bgm = $('bgm');
+const bgmBtn = $('bgmBtn');
+const bgmAudio = $('bgmAudio');
+const bgmLabel = $('bgmLabel');
+let bgmOn = false;
+function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let bgmWanted = storeGet('limarc_bgm') !== 'off';
+let bgmFade = null;
+let bgmArmed = false;
+let bgmResume = false;
+
+function bgmUI(on) {
+  bgmOn = on;
+  bgm.classList.toggle('playing', on);
+  bgmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  bgmBtn.setAttribute('aria-label', on ? '暂停新春背景音乐' : '播放新春背景音乐');
+  bgmLabel.textContent = on ? '新春 BGM 播放中' : '开启新春 BGM';
+}
+
+function fadeBgm(target, ms, after) {
+  clearInterval(bgmFade);
+  const from = bgmAudio.volume;
+  const t0 = performance.now();
+  bgmFade = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    bgmAudio.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+    if (k >= 1) {
+      clearInterval(bgmFade);
+      bgmFade = null;
+      if (after) after();
+    }
+  }, 30);
+}
+
+async function playBgm(explicit) {
+  if (bgmOn && !bgmAudio.paused) return;
+  try {
+    bgmAudio.volume = 0;
+    await bgmAudio.play();
+    bgmUI(true);
+    bgm.classList.remove('hint');
+    fadeBgm(.36, 1500);
+    if (explicit) {
+      bgmWanted = true;
+      storeSet('limarc_bgm', 'on');
+    }
+  } catch (e) {
+    bgm.classList.add('hint');
+    armBgmAutoStart();
+    if (explicit) toast('音乐还没准备好，再点一次试试');
+  }
+}
+
+function pauseBgm(explicit) {
+  bgmUI(false);
+  fadeBgm(0, 450, () => { bgmAudio.pause(); });
+  if (explicit) {
+    bgmWanted = false;
+    storeSet('limarc_bgm', 'off');
+  }
+}
+
+bgmBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (bgmOn) pauseBgm(true);
+  else playBgm(true);
+});
+
+function armBgmAutoStart() {
+  if (bgmArmed || !bgmWanted) return;
+  bgmArmed = true;
+  const handler = (e) => {
+    if (bgm.contains(e.target)) return;
+    if (!bgmWanted) { cleanup(); return; }
+    playBgm(false);
+    cleanup();
+  };
+  const cleanup = () => {
+    document.removeEventListener('pointerdown', handler, true);
+    document.removeEventListener('keydown', handler, true);
+    bgmArmed = false;
+  };
+  document.addEventListener('pointerdown', handler, true);
+  document.addEventListener('keydown', handler, true);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (!bgmAudio.paused) {
+      bgmResume = true;
+      bgmAudio.pause();
+    }
+  } else if (bgmResume) {
+    bgmResume = false;
+    if (bgmWanted) {
+      bgmAudio.play().then(() => {
+        bgmUI(true);
+        fadeBgm(.36, 600);
+      }).catch(() => {});
+    }
+  }
+});
+
+bgmAudio.addEventListener('error', () => {
+  bgmUI(false);
+  bgm.classList.remove('hint');
+  bgmLabel.textContent = 'BGM 加载失败';
+});
+
+// ============================================================
 // 启动
 // ============================================================
 window.addEventListener('DOMContentLoaded', () => {
@@ -1800,6 +2033,13 @@ window.addEventListener('DOMContentLoaded', () => {
 
   setTimeout(ambientFirework, 2400);
   setInterval(ambientFirework, 6200);
+
+  if (bgmWanted) {
+    bgm.classList.add('hint');
+    armBgmAutoStart();
+  } else {
+    bgmUI(false);
+  }
 });
 </script>
 
