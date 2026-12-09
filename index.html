@@ -1947,7 +1947,7 @@ async function playBgm(explicit) {
     await bgmAudio.play();
     bgmUI(true);
     bgm.classList.remove('hint');
-    fadeBgm(.36, 1500);
+    fadeBgm(.42, 1500);
     if (explicit) {
       bgmWanted = true;
       storeSet('limarc_bgm', 'on');
@@ -2003,7 +2003,7 @@ document.addEventListener('visibilitychange', () => {
     if (bgmWanted) {
       bgmAudio.play().then(() => {
         bgmUI(true);
-        fadeBgm(.36, 600);
+        fadeBgm(.42, 600);
       }).catch(() => {});
     }
   }
