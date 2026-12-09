@@ -37,7 +37,7 @@
 ## 文件
 
 - `index.html`：页面与 36 支签
-- `assets/limarc-cny-bgm.mp3`：背景音乐
+- `assets/limarc-cny-bgm-v2.mp3`：背景音乐
 
 ## 本地预览
 
